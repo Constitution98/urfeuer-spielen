@@ -48,7 +48,7 @@ html{height:100%;background:#0c1416}body{margin:0;position:fixed;inset:0;overflo
     const lauf = async () => { while (i < N.length) { const [p, d] = N[i++], a = await auf(key, p, d[0]); if (p === 'index.html') html = new TextDecoder().decode(a); else U[p] = URL.createObjectURL(new Blob([a], { type: d[2] })); da += d[1]; balken(da / ges); } }; await Promise.all([lauf(), lauf(), lauf(), lauf(), lauf(), lauf()]);
     if (lager) (async () => { const ok = new Set([kopf.liste, ...N.map(q => q[1][0])]); for (const r of await lager.keys()) { const m = /\/b\/([0-9a-f]+)\.bin$/.exec(r.url); if (m && !ok.has(m[1])) await lager.delete(r); } })().catch(() => { }); // Reste älterer Fassungen
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
-    window.UFWEB = 1; window.UFDATEI = p => U[p] || p; const d = new DOMParser().parseFromString(html, 'text/html'), S = []; $('tst').remove(); document.body.textContent = '';
+    window.UFWEB = 1; window.UFKOPF = kopf.liste; window.UFDATEI = p => U[p] || p; const d = new DOMParser().parseFromString(html, 'text/html'), S = []; $('tst').remove(); document.body.textContent = '';
     for (const s of d.head.querySelectorAll('style')) { const e = document.createElement('style'); e.textContent = s.textContent.replace(/url\((schrift\/[^)]+)\)/g, (m, p) => 'url(' + (U[p] || p) + ')'); document.head.append(e); }
     for (const e of [...d.body.childNodes]) if (e.nodeName === 'SCRIPT') S.push(e.textContent); else document.body.append(document.adoptNode(e));
     for (const t of S) { const e = document.createElement('script'); e.textContent = t; document.body.append(e); }
