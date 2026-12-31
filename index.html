@@ -44,11 +44,14 @@ html{height:100%;background:#0b0e0f}body{margin:0;position:fixed;inset:0;overflo
   const liste = async key => JSON.parse(new TextDecoder().decode(await auf(key, 'liste', kopf.liste)));
 
   const starten = async (key, L) => {
-    $('fo').hidden = true; me('Das Spiel wird geladen …'); balken(0); const N = Object.entries(L.dateien), ges = N.reduce((a, [, d]) => a + d[1], 0), U = {}; let da = 0, html = '', i = 0;
-    const lauf = async () => { while (i < N.length) { const [p, d] = N[i++], a = await auf(key, p, d[0]); if (p === 'index.html') html = new TextDecoder().decode(a); else U[p] = URL.createObjectURL(new Blob([a], { type: d[2] })); da += d[1]; balken(da / ges); } }; await Promise.all([lauf(), lauf(), lauf(), lauf(), lauf(), lauf()]);
+    $('fo').hidden = true; me('Das Spiel wird geladen …'); balken(0); const N = Object.entries(L.dateien), G = N.filter(q => !q[1][3]), H = {}, ges = G.reduce((a, [, d]) => a + d[1], 0), U = {}; let da = 0, html = '', i = 0;
+    const lauf = async () => { while (i < G.length) { const [p, d] = G[i++], a = await auf(key, p, d[0]); if (p === 'index.html') html = new TextDecoder().decode(a); else U[p] = URL.createObjectURL(new Blob([a], { type: d[2] })); da += d[1]; balken(da / ges); } }; await Promise.all([lauf(), lauf(), lauf(), lauf(), lauf(), lauf()]);
     if (lager) (async () => { const ok = new Set([kopf.liste, ...N.map(q => q[1][0])]); for (const r of await lager.keys()) { const m = /\/b\/([0-9a-f]+)\.bin$/.exec(r.url); if (m && !ok.has(m[1])) await lager.delete(r); } })().catch(() => { }); // Reste älterer Fassungen
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
-    window.UFWEB = 1; window.UFKOPF = kopf.liste; window.UFDATEI = p => U[p] || p; const d = new DOMParser().parseFromString(html, 'text/html'), S = []; $('tst').remove(); document.body.textContent = '';
+    window.UFWEB = 1; window.UFKOPF = kopf.liste; window.UFDATEI = p => U[p] || p;
+    window.UFHOL = p => U[p] ? Promise.resolve(U[p]) : H[p] || (H[p] = L.dateien[p] ? auf(key, p, L.dateien[p][0]).then(a => U[p] = URL.createObjectURL(new Blob([a], { type: L.dateien[p][2] })), e => { delete H[p]; throw e; }) : Promise.resolve(p)); // Gemälde: erst entschlüsseln, wenn man sie sieht
+    if (lager) setTimeout(async () => { for (const [, d] of N) if (d[3]) try { if (!await lager.match('b/' + d[0] + '.bin')) { await blob(d[0]); await new Promise(ok => setTimeout(ok, 90)); } } catch (e) { return; } }, 9000); // und nebenher auf das Gerät holen, damit sie auch ohne Internet da sind
+    const d = new DOMParser().parseFromString(html, 'text/html'), S = []; $('tst').remove(); document.body.textContent = '';
     for (const s of d.head.querySelectorAll('style')) { const e = document.createElement('style'); e.textContent = s.textContent.replace(/url\((schrift\/[^)]+)\)/g, (m, p) => 'url(' + (U[p] || p) + ')'); document.head.append(e); }
     for (const e of [...d.body.childNodes]) if (e.nodeName === 'SCRIPT') S.push(e.textContent); else document.body.append(document.adoptNode(e));
     for (const t of S) { const e = document.createElement('script'); e.textContent = t; document.body.append(e); }
